@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MUSIQ — AI-powered music recommendation system. Discover personalised top-10 songs based on your mood, language preference, and listening history." />
+  <meta name="theme-color" content="#04040f" />
+  <title>MUSIQ — Futuristic Music Discovery</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>" />
+</head>
+<body>
+
+  <!-- Background Orbs -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Step Indicator (hidden on intro) -->
+  <nav id="step-indicator" style="display:none" aria-label="Setup progress">
+    <div class="step-dot" aria-label="Step 1: Language" title="Language"></div>
+    <div class="step-line"></div>
+    <div class="step-dot" aria-label="Step 2: Artists" title="Artists"></div>
+    <div class="step-line"></div>
+    <div class="step-dot" aria-label="Step 3: Mood" title="Mood"></div>
+    <div class="step-line"></div>
+    <div class="step-dot" aria-label="Step 4: Results" title="Results"></div>
+  </nav>
+
+  <!-- App Shell -->
+  <main id="app">
+
+    <!-- ════════════════════════════════════════════
+         SCREEN 1 · INTRO
+    ════════════════════════════════════════════ -->
+    <section id="screen-intro" class="screen" aria-label="Welcome screen">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;text-align:center;position:relative;z-index:1">
+
+        <!-- Equalizer animation -->
+        <div class="intro-equalizer" aria-hidden="true">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+
+        <!-- Logo -->
+        <h1 class="intro-logo gradient-text">MUSIQ</h1>
+        <p class="intro-tagline">Your Personal <span style="color:var(--cyan)">AI-Powered</span> Music Universe</p>
+        <p class="subtitle" id="intro-subtitle" style="margin-bottom:48px;max-width:440px">
+          Discover top-10 songs tailored to your mood, language &amp; taste. Every listen makes it smarter.
+        </p>
+
+        <!-- Feature chips -->
+        <div class="intro-features">
+          <div class="intro-feature"><span class="icon">🌍</span> 11 Languages</div>
+          <div class="intro-feature"><span class="icon">🎭</span> 10 Moods</div>
+          <div class="intro-feature"><span class="icon">🧠</span> Smart Picks</div>
+          <div class="intro-feature"><span class="icon">❤️</span> Curated Playlist</div>
+          <div class="intro-feature"><span class="icon">🔄</span> Learns From You</div>
+        </div>
+
+        <!-- CTA -->
+        <button id="btn-start" class="btn btn-primary btn-lg" style="font-family:var(--font-display);letter-spacing:0.1em">
+          🚀 Start Your Journey
+        </button>
+
+        <p style="margin-top:24px;font-size:0.78rem;color:var(--text-muted)">No account needed · All data stays on your device</p>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         SCREEN 2 · LANGUAGE
+    ════════════════════════════════════════════ -->
+    <section id="screen-language" class="screen" aria-label="Choose language">
+
+      <div class="screen-header">
+        <span class="step-label">Step 01 / 03</span>
+        <h2 class="section-title gradient-text-2">Select Your Language</h2>
+        <p class="subtitle" style="margin-top:8px">Choose the language of music you want to explore</p>
+      </div>
+
+      <div id="language-grid" class="language-grid" role="listbox" aria-label="Language options"></div>
+
+      <div style="display:flex;justify-content:center;padding-bottom:40px">
+        <button id="btn-lang-next" class="btn btn-primary" disabled>
+          Continue → Pick Artists
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         SCREEN 3 · ARTIST
+    ════════════════════════════════════════════ -->
+    <section id="screen-artist" class="screen" aria-label="Choose favourite artists">
+
+      <div class="screen-header">
+        <span class="step-label">Step 02 / 03</span>
+        <h2 class="section-title gradient-text-2">Pick Your Artists</h2>
+        <p class="subtitle" style="margin-top:8px">Top <span id="artist-lang-name">artists</span> — select your favourites</p>
+      </div>
+
+      <div class="artist-actions">
+        <div id="artist-counter" class="artist-selection-bar" style="flex:1;margin-bottom:0">
+          Select at least <span>1 artist</span> to continue
+        </div>
+        <button id="btn-select-all" class="btn btn-ghost btn-sm">Select All</button>
+      </div>
+
+      <div class="artist-search-wrap">
+        <input type="text" id="artist-search" class="artist-search" placeholder="Search artists..." autocomplete="off" />
+        <span class="artist-search-icon">🔍</span>
+      </div>
+
+      <div id="artist-grid" class="artist-grid" role="listbox" aria-multiselectable="true" aria-label="Artist options"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:40px;gap:16px;flex-wrap:wrap">
+        <button id="btn-artist-back" class="btn btn-ghost">← Change Language</button>
+        <button id="btn-artist-next" class="btn btn-primary" disabled>Continue → Pick Mood</button>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         SCREEN 4 · MOOD
+    ════════════════════════════════════════════ -->
+    <section id="screen-mood" class="screen" aria-label="Choose your mood">
+
+      <div class="screen-header">
+        <span class="step-label">Step 03 / 03</span>
+        <h2 class="section-title gradient-text-2">How Are You Feeling?</h2>
+        <p class="subtitle" style="margin-top:8px">Your mood shapes your entire recommendation</p>
+      </div>
+
+      <div id="mood-greeting" class="greeting-box"></div>
+
+      <div id="mood-grid" class="mood-grid" style="width:100%;max-width:900px;margin:0 auto" role="listbox" aria-label="Mood options"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 40px;width:100%;max-width:900px;margin:0 auto;gap:16px;flex-wrap:wrap">
+        <button id="btn-change-artists" class="btn btn-ghost">← Change Artists</button>
+        <button id="btn-mood-submit" class="btn btn-primary btn-lg" disabled style="font-family:var(--font-display);letter-spacing:0.08em">
+          🎵 Generate My Top-10
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         SCREEN 5 · RESULTS
+    ════════════════════════════════════════════ -->
+    <section id="screen-results" class="screen" aria-label="Your recommendations">
+
+      <div class="results-top">
+        <div>
+          <h2 class="section-title" style="margin-bottom:4px">Your Top-10 🎯</h2>
+          <div class="mood-indicator" id="results-mood-display" aria-live="polite"></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button id="btn-change-lang" class="btn btn-ghost btn-sm">🌍 Language</button>
+          <button id="btn-refresh-mood" class="btn btn-cyan btn-sm">🔄 Change Mood</button>
+        </div>
+      </div>
+
+      <div id="stats-row" class="stats-row" aria-label="Listening statistics" aria-live="polite"></div>
+
+      <div class="results-layout">
+
+        <!-- Left: Song List -->
+        <div>
+          <div class="songs-header">
+            <h3 class="section-title gradient-text" style="font-size:1rem">CURATED FOR YOU</h3>
+          </div>
+          <div id="song-list" class="song-list" role="list" aria-label="Recommended songs"></div>
+        </div>
+
+        <!-- Right: Curated Playlist -->
+        <aside class="playlist-panel" aria-label="Your curated playlist">
+          <div class="playlist-header">
+            <div class="playlist-title gradient-text-2">⚡ YOUR PLAYLIST</div>
+            <div class="playlist-count" id="playlist-count" aria-live="polite">0 tracks</div>
+          </div>
+          <div class="playlist-actions">
+            <button class="playlist-act-btn add-all" id="btn-add-all-to-playlist" title="Add all top-10 to playlist">+ Add All Top-10</button>
+            <button class="playlist-act-btn clear-all" id="btn-clear-playlist" title="Clear entire playlist">✕ Clear All</button>
+          </div>
+          <div id="playlist-songs" class="playlist-songs" role="list" aria-label="Playlist tracks"></div>
+          <div class="playlist-footer">
+            <span style="font-size:0.78rem;color:var(--text-muted)">❤️ Like songs to save them</span>
+            <span style="font-size:0.7rem;color:var(--text-muted)">Max 50 tracks</span>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Bottom padding for fixed bar -->
+      <div style="height:100px"></div>
+
+    </section>
+
+  </main>
+
+  <!-- ── Now Playing Bar ── -->
+  <div id="now-playing-bar" aria-label="Now playing">
+    <div class="np-left">
+      <div class="np-disc" id="np-disc">🎵</div>
+      <div class="np-song-info">
+        <div class="np-title" id="np-title">—</div>
+        <div class="np-artist" id="np-artist">—</div>
+      </div>
+      <div class="np-waveform" aria-hidden="true">
+        <div class="np-wv-bar"></div><div class="np-wv-bar"></div><div class="np-wv-bar"></div>
+        <div class="np-wv-bar"></div><div class="np-wv-bar"></div>
+      </div>
+    </div>
+    <div class="np-center">
+      <div class="np-controls">
+        <button class="np-btn" id="np-prev" title="Previous">⏮</button>
+        <button class="np-btn play-pause" id="np-play-pause" title="Play/Pause">⏸</button>
+        <button class="np-btn" id="np-next" title="Next">⏭</button>
+      </div>
+      <div class="np-progress-wrap">
+        <span class="np-time" id="np-elapsed">0:00</span>
+        <div class="np-progress-track" id="np-progress-track">
+          <div class="np-progress-fill" id="np-progress-fill"></div>
+        </div>
+        <span class="np-time" id="np-total">0:00</span>
+      </div>
+    </div>
+    <div class="np-right">
+      <button class="np-like-btn" id="np-like" title="Like this song">🤍</button>
+    </div>
+  </div>
+
+  <!-- ── Settings FAB ── -->
+  <button id="fab-settings" title="Settings" aria-label="Open settings">⚙️</button>
+
+  <!-- ── Scroll to Top ── -->
+  <button id="scroll-top" title="Scroll to top" aria-label="Scroll to top">↑</button>
+
+  <!-- ── Settings Modal ── -->
+  <div id="settings-overlay">
+    <div class="settings-modal">
+      <div class="settings-title">
+        <span class="gradient-text-2">⚙️ SETTINGS</span>
+        <button class="settings-close" id="settings-close" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label">Your Stats</span>
+        <div class="settings-stat"><span>Language</span> <strong id="set-lang">—</strong></div>
+        <div class="settings-stat"><span>Favourite Artists</span> <strong id="set-artists">0</strong></div>
+        <div class="settings-stat"><span>Liked Songs</span> <strong id="set-liked">0</strong></div>
+        <div class="settings-stat"><span>Total Listens</span> <strong id="set-listens">0</strong></div>
+        <div class="settings-stat"><span>Playlist Tracks</span> <strong id="set-playlist">0</strong></div>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label">Quick Actions</span>
+        <button class="settings-btn" id="set-change-mood">🎭 Change Mood</button>
+        <button class="settings-btn" id="set-change-artists">🎤 Change Artists</button>
+        <button class="settings-btn" id="set-change-lang">🌍 Change Language</button>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label">Danger Zone</span>
+        <button class="settings-btn danger" id="set-clear-history">🗑️ Clear Listening History</button>
+        <button class="settings-btn danger" id="set-clear-likes">💔 Clear All Likes</button>
+        <button class="settings-btn danger" id="set-reset-all">⚠️ Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Notification ── -->
+  <div id="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <span class="toast-icon">✨</span>
+    <span class="toast-msg"></span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="recommender.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
